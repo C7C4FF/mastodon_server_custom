@@ -39,10 +39,14 @@ module BrandingHelper
         inset: 0;
         z-index: 0;
         pointer-events: none;
-        background-image: var(--custom-public-background-image) !important;
+        background-image: linear-gradient(rgb(0 0 0 / 30%), rgb(0 0 0 / 30%)), var(--custom-public-background-image) !important;
         background-size: cover;
         background-position: center;
         background-attachment: fixed;
+      }
+
+      html[data-color-scheme='light'] body.has-custom-public-background-light .custom-public-background {
+        background-image: linear-gradient(rgb(255 255 255 / 55%), rgb(255 255 255 / 55%)), var(--custom-public-background-image) !important;
       }
 
       html[data-color-scheme='light'] body.has-custom-public-background-light .app-holder,
