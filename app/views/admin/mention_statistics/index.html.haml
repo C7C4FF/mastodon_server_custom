@@ -1,0 +1,55 @@
+- content_for :page_title do
+  = t('admin.mention_statistics.title')
+
+%p= t('admin.mention_statistics.description')
+
+= form_with url: admin_mention_statistics_path, method: :get, class: :simple_form do |form|
+  .fields-group
+    .input.string.optional
+      = form.label :query, t('admin.mention_statistics.search_label')
+      = form.text_field :query, value: params[:query], placeholder: 'username@domain', class: 'string optional'
+  .actions
+    = form.submit t('admin.accounts.search'), class: 'button'
+    = link_to t('admin.accounts.reset'), admin_mention_statistics_path, class: 'button button--dangerous'
+
+- if @accounts
+  %hr.spacer/
+  %h2= t('admin.mention_statistics.search_results')
+  - if @accounts.empty?
+    %p.muted-hint= t('admin.mention_statistics.no_accounts')
+  - else
+    .table-wrapper
+      %table.table
+        %tbody
+          - @accounts.each do |account|
+            %tr
+              %td= account_link_to account, path: admin_mention_statistics_path(account_id: account.id)
+              %td= link_to t('admin.mention_statistics.select'), admin_mention_statistics_path(account_id: account.id), class: 'button'
+    = paginate @accounts, param_name: :search_page
+
+%hr.spacer/
+
+- if @account
+  %h2= t('admin.mention_statistics.selected_account')
+  = account_link_to @account, path: admin_account_path(@account)
+  - if @statistics.empty?
+    %p.muted-hint= t('admin.mention_statistics.empty')
+  - else
+    .table-wrapper
+      %table.table
+        %thead
+          %tr
+            %th{ scope: 'col' }= t('admin.mention_statistics.counterpart')
+            %th{ scope: 'col' }= t('admin.mention_statistics.sent')
+            %th{ scope: 'col' }= t('admin.mention_statistics.received')
+            %th{ scope: 'col' }= t('admin.mention_statistics.total')
+        %tbody
+          - @statistics.each do |account|
+            %tr
+              %td= account_link_to account, path: admin_account_path(account)
+              %td= number_with_delimiter(account.sent_count)
+              %td= number_with_delimiter(account.received_count)
+              %td= number_with_delimiter(account.total_count)
+    = paginate @statistics
+- else
+  %p.muted-hint= t('admin.mention_statistics.select_prompt')

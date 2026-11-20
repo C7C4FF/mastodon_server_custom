@@ -1,0 +1,32 @@
+.summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+  font-size: 13px;
+}
+
+.posts {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 50vh;
+  overflow-y: auto;
+
+  p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+.postHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cancel {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+}

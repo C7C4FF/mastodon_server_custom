@@ -21,6 +21,9 @@ import { changeCompose, focusCompose } from './compose';
 import { importFetchedStatuses } from './importer';
 import { openModal } from './modal';
 
+export const changeComposeSchedule = createAction<string | null>('compose/schedule_change');
+export const scheduleComposeSuccess = createAction('compose/schedule_success');
+
 const messages = defineMessages({
   quoteErrorEdit: {
     id: 'quote_error.edit',

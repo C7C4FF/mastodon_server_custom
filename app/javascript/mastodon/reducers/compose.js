@@ -9,6 +9,8 @@ import {
   pasteLinkCompose,
   cancelPasteLinkCompose,
   setDragUploadEnabled,
+  changeComposeSchedule,
+  scheduleComposeSuccess,
 } from '@/mastodon/actions/compose_typed';
 import { timelineDelete } from 'mastodon/actions/timelines_typed';
 
@@ -68,6 +70,7 @@ const initialState = ImmutableMap({
   spoiler_text: '',
   privacy: null,
   id: null,
+  scheduled_at: null,
   text: '',
   focusDate: null,
   caretPosition: null,
@@ -152,6 +155,7 @@ function refreshReplyMentionsForAccount(state, status, accountId) {
 function clearAll(state) {
   return state.withMutations(map => {
     map.set('id', null);
+    map.set('scheduled_at', null);
     map.set('text', '');
     map.set('spoiler', false);
     map.set('spoiler_text', '');
@@ -358,6 +362,11 @@ const calculateProgress = (loaded, total) => Math.min(Math.round((loaded / total
 
 /** @type {import('@reduxjs/toolkit').Reducer<typeof initialState>} */
 export const composeReducer = (state = initialState, action) => {
+  if (changeComposeSchedule.match(action)) {
+    return state.set('scheduled_at', action.payload).set('idempotencyKey', uuid());
+  } else if (scheduleComposeSuccess.match(action)) {
+    return clearAll(state);
+  }
   if (changeComposeVisibility.match(action)) {
     return state
       .set('privacy', action.payload)
@@ -568,6 +577,7 @@ export const composeReducer = (state = initialState, action) => {
     return insertEmoji(state, action.position, action.emoji, action.needsSpace);
   case REDRAFT:
     return state.withMutations(map => {
+      map.set('scheduled_at', null);
       map.set('text', action.raw_text || unescapeHTML(expandMentions(action.status)));
       map.set('in_reply_to', action.status.get('in_reply_to_id'));
       map.set('privacy', action.status.get('visibility'));
@@ -605,6 +615,7 @@ export const composeReducer = (state = initialState, action) => {
     });
   case COMPOSE_SET_STATUS:
     return state.withMutations(map => {
+      map.set('scheduled_at', null);
       map.set('id', action.status.get('id'));
       map.set('text', action.text);
       map.set('in_reply_to', action.status.get('in_reply_to_id'));

@@ -58,7 +58,7 @@ RSpec.describe PostStatusService do
     it 'returns existing status when used twice with idempotency key' do
       account = Fabricate(:account)
       status1 = subject.call(account, text: 'test', idempotency: 'meepmeep', scheduled_at: future)
-      status2 = subject.call(account, text: 'test', idempotency: 'meepmeep', scheduled_at: future)
+      status2 = described_class.new.call(account, text: 'test', idempotency: 'meepmeep', scheduled_at: future)
       expect(status2.id).to eq status1.id
     end
 
@@ -73,6 +73,15 @@ RSpec.describe PostStatusService do
           'Validation failed: Scheduled at date must be in the future'
         )
       end
+    end
+
+    it 'rejects a past reservation without publishing immediately' do
+      expect do
+        subject.call(account, text: 'Do not publish yet', scheduled_at: 1.minute.ago)
+      end.to raise_error(ActiveRecord::RecordInvalid)
+
+      expect(Status.where(text: 'Do not publish yet')).to_not exist
+      expect(account.scheduled_statuses).to be_empty
     end
   end
 

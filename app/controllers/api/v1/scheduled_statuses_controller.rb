@@ -2,11 +2,13 @@
 
 class Api::V1::ScheduledStatusesController < Api::BaseController
   include Authorization
+  include AccountSwitcherConcern
 
   before_action -> { doorkeeper_authorize! :read, :'read:statuses' }, except: [:update, :destroy]
   before_action -> { doorkeeper_authorize! :write, :'write:statuses' }, only: [:update, :destroy]
 
   before_action :require_user!
+  before_action :set_account
   before_action :set_statuses, only: :index
   before_action :set_status, except: :index
 
@@ -32,16 +34,32 @@ class Api::V1::ScheduledStatusesController < Api::BaseController
 
   private
 
+  def set_account
+    @account = current_account
+    return if params[:account_id].blank? || params[:account_id].to_s == @account.id.to_s
+
+    user = switchable_account_user_for_account_id(params[:account_id])
+    raise ActiveRecord::RecordNotFound unless user
+
+    return render json: { error: 'Your login is currently disabled' }, status: 403 unless user.functional?
+
+    @account = user.account
+  end
+
   def set_statuses
-    @statuses = current_account.scheduled_statuses.to_a_paginated_by_id(limit_param(DEFAULT_STATUSES_LIMIT), params_slice(:max_id, :since_id, :min_id))
+    @statuses = @account.scheduled_statuses.to_a_paginated_by_id(limit_param(DEFAULT_STATUSES_LIMIT), params_slice(:max_id, :since_id, :min_id))
   end
 
   def set_status
-    @status = current_account.scheduled_statuses.find(params[:id])
+    @status = @account.scheduled_statuses.find(params[:id])
   end
 
   def scheduled_status_params
     params.permit(:scheduled_at)
+  end
+
+  def pagination_params(core_params)
+    super.merge(account_id: @account.id)
   end
 
   def next_path

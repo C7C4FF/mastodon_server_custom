@@ -6,10 +6,12 @@ import { throttle } from 'lodash';
 import api from 'mastodon/api';
 import { browserHistory } from 'mastodon/components/router';
 import { countableText } from 'mastodon/features/compose/util/counter';
+import { isValidSchedule } from 'mastodon/features/compose/util/scheduling';
 import { tagHistory } from 'mastodon/settings';
 import { emojiMartSearch } from '@/mastodon/features/emoji/picker';
 
 import { showAlert, showAlertForError } from './alerts';
+import { scheduleComposeSuccess } from './compose_typed';
 import { useEmoji } from './emojis';
 import { importFetchedAccounts, importFetchedStatus } from './importer';
 import { openModal } from './modal';
@@ -87,6 +89,9 @@ const messages = defineMessages({
   published: { id: 'compose.published.body', defaultMessage: 'Post published.' },
   saved: { id: 'compose.saved.body', defaultMessage: 'Post saved.' },
   blankPostError: { id: 'compose.error.blank_post', defaultMessage: 'Post can\'t be blank.' },
+  invalidSchedule: { id: 'compose.schedule.invalid', defaultMessage: 'Choose a time more than 5 minutes from now.' },
+  scheduled: { id: 'compose.schedule.success', defaultMessage: 'Post scheduled.' },
+  scheduledPosts: { id: 'compose.schedule.list', defaultMessage: 'Scheduled posts' },
 });
 
 export const ensureComposeIsVisible = (getState) => {
@@ -217,6 +222,7 @@ export function submitCompose(successCallback) {
     const media    = getState().getIn(['compose', 'media_attachments']);
     const statusId = getState().getIn(['compose', 'id'], null);
     const accountId = getState().getIn(['compose', 'account_id'], null);
+    const scheduledAt = statusId === null ? getState().getIn(['compose', 'scheduled_at'], null) : null;
     const hasQuote = !!getState().getIn(['compose', 'quoted_status_id']);
     const spoiler_text = getState().getIn(['compose', 'spoiler']) ? getState().getIn(['compose', 'spoiler_text'], '') : '';
 
@@ -229,7 +235,14 @@ export function submitCompose(successCallback) {
       }));
       dispatch(focusCompose());
 
-      return;
+      return undefined;
+    }
+
+    if (getState().getIn(['compose', 'is_submitting'])) return undefined;
+
+    if (scheduledAt && !isValidSchedule(scheduledAt)) {
+      dispatch(showAlert({ message: messages.invalidSchedule }));
+      return undefined;
     }
 
     dispatch(submitComposeRequest());
@@ -255,12 +268,13 @@ export function submitCompose(successCallback) {
     }
 
     const visibility = getState().getIn(['compose', 'privacy']);
-    api().request({
+    return api().request({
       url: statusId === null ? '/api/v1/statuses' : `/api/v1/statuses/${statusId}`,
       method: statusId === null ? 'post' : 'put',
       data: {
         status,
         account_id: statusId === null ? accountId : undefined,
+        scheduled_at: scheduledAt ?? undefined,
         spoiler_text,
         in_reply_to_id: getState().getIn(['compose', 'in_reply_to'], null),
         media_ids: media.map(item => item.get('id')),
@@ -276,6 +290,16 @@ export function submitCompose(successCallback) {
         'Idempotency-Key': getState().getIn(['compose', 'idempotencyKey']),
       },
     }).then(function (response) {
+      if (response.data.scheduled_at) {
+        dispatch(scheduleComposeSuccess());
+        dispatch(showAlert({
+          message: messages.scheduled,
+          action: messages.scheduledPosts,
+          onClick: () => dispatch(openModal({ modalType: 'SCHEDULED_STATUSES', modalProps: { accountId } })),
+        }));
+        return;
+      }
+
       if ((browserHistory.location.pathname === '/publish' || browserHistory.location.pathname === '/statuses/new') && window.history.state) {
         browserHistory.goBack();
       }

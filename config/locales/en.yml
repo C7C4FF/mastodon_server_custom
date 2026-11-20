@@ -731,6 +731,20 @@ en:
         title: Create new IP rule
       no_ip_block_selected: No IP rules were changed as none were selected
       title: IP rules
+    mention_statistics:
+      counterpart: Other account
+      description: Counts active mentions in posts currently stored on this server, excluding DMs, deleted posts, boosts, and self-mentions. Non-DM private posts are included. Each account is counted once per post.
+      empty: No mentions to display for this account.
+      no_accounts: No matching accounts found.
+      received: Received mentions
+      search_label: Search by username or username@domain
+      search_results: Search results
+      select: Select
+      select_prompt: Search for and select an account to view mention statistics.
+      selected_account: Selected account
+      sent: Sent mentions
+      title: Mention statistics
+      total: Total
     relationships:
       title: "%{acct}'s relationships"
     relays:

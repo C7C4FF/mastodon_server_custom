@@ -2,6 +2,7 @@
 
 namespace :admin do
   get '/dashboard', to: 'dashboard#index'
+  resources :mention_statistics, only: [:index]
 
   concern :batch do
     collection { post :batch }

@@ -23,6 +23,19 @@ const replyStatus = fromJS({
 });
 
 describe('composeReducer', () => {
+  it('preserves the draft when removing a time, and clears it after scheduling', async () => {
+    const { composeReducer } = await loadComposeReducer();
+    const draft = composeReducer(undefined, { type: '@@INIT' }).set('text', 'Later');
+    const scheduled = composeReducer(draft, { type: 'compose/schedule_change', payload: '2026-11-21T00:00:00Z' });
+    const cleared = composeReducer(scheduled, { type: 'compose/schedule_change', payload: null });
+    expect(cleared.get('text')).toBe('Later');
+    expect(cleared.get('scheduled_at')).toBeNull();
+    expect(scheduled.get('idempotencyKey')).not.toBe(draft.get('idempotencyKey'));
+
+    const submitted = composeReducer(scheduled, { type: 'compose/schedule_success' });
+    expect(submitted.get('text')).toBe('');
+    expect(submitted.get('scheduled_at')).toBeNull();
+  });
   beforeEach(() => {
     document.body.innerHTML = '';
   });

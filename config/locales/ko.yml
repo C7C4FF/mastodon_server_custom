@@ -707,6 +707,20 @@ ko:
         title: 새 IP 규칙 만들기
       no_ip_block_selected: 아무 것도 선택 되지 않아 어떤 IP 규칙도 변경 되지 않았습니다
       title: IP 규칙들
+    mention_statistics:
+      counterpart: 상대 계정
+      description: 현재 서버에 저장된 게시물의 유효한 멘션을 집계합니다. DM, 삭제된 글, 부스트, 자기 멘션은 제외하며 DM 이외의 비공개 글은 포함합니다. 게시물 하나당 같은 상대는 한 번만 집계합니다.
+      empty: 이 계정에 표시할 멘션 통계가 없습니다.
+      no_accounts: 검색된 계정이 없습니다.
+      received: 받은 멘션
+      search_label: 사용자명 또는 사용자명@도메인으로 검색
+      search_results: 검색 결과
+      select: 선택
+      select_prompt: 계정을 검색하고 선택하면 멘션 통계가 표시됩니다.
+      selected_account: 기준 계정
+      sent: 보낸 멘션
+      title: 멘션 통계
+      total: 합계
     relationships:
       title: "%{acct}의 관계"
     relays:

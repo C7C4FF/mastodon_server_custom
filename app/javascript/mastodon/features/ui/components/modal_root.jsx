@@ -51,6 +51,8 @@ import { VisibilityModal } from './visibility_modal';
 import { PrivateQuoteNotify } from './confirmation_modals/private_quote_notify';
 
 export const MODAL_COMPONENTS = {
+  'COMPOSE_SCHEDULE': () => import('@/mastodon/features/compose/components/schedule_modal').then(module => ({ default: module.ScheduleModal })),
+  'SCHEDULED_STATUSES': () => import('@/mastodon/features/compose/components/scheduled_statuses_modal').then(module => ({ default: module.ScheduledStatusesModal })),
   'MEDIA': () => Promise.resolve({ default: MediaModal }),
   'VIDEO': () => Promise.resolve({ default: VideoModal }),
   'AUDIO': () => Promise.resolve({ default: AudioModal }),

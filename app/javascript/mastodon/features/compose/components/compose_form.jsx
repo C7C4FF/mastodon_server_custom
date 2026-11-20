@@ -32,6 +32,7 @@ import { UploadForm } from './upload_form';
 import { Warning } from './warning';
 import { ComposeQuotedStatus } from './quoted_post';
 import { VisibilityButton } from './visibility_button';
+import { ScheduleButton, ScheduleSummary } from './schedule_button';
 
 const allowedAroundShortCode = '><\u0085\u0020\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u202f\u205f\u3000\u2028\u2029\u0009\u000a\u000b\u000c\u000d';
 
@@ -41,6 +42,7 @@ const messages = defineMessages({
   publish: { id: 'compose_form.publish', defaultMessage: 'Post' },
   saveChanges: { id: 'compose_form.save_changes', defaultMessage: 'Update' },
   reply: { id: 'compose_form.reply', defaultMessage: 'Reply' },
+  schedule: { id: 'compose.schedule.submit', defaultMessage: 'Schedule post' },
 });
 
 class ComposeForm extends ImmutablePureComponent {
@@ -55,6 +57,7 @@ class ComposeForm extends ImmutablePureComponent {
     caretPosition: PropTypes.number,
     preselectDate: PropTypes.instanceOf(Date),
     isSubmitting: PropTypes.bool,
+    scheduledAt: PropTypes.string,
     isChangingUpload: PropTypes.bool,
     isEditing: PropTypes.bool,
     isUploading: PropTypes.bool,
@@ -129,6 +132,7 @@ class ComposeForm extends ImmutablePureComponent {
   };
 
   handleSubmit = (e) => {
+    e?.preventDefault();
     if (this.props.text !== this.textareaRef.current.value) {
       // Something changed the text inside the textarea (e.g. browser extensions like Grammarly)
       // Update the state to match the current text
@@ -144,9 +148,6 @@ class ComposeForm extends ImmutablePureComponent {
       quoteToPrivate: this.props.quoteToPrivate,
     });
 
-    if (e) {
-      e.preventDefault();
-    }
   };
 
   onSuggestionsClearRequested = () => {
@@ -327,6 +328,7 @@ class ComposeForm extends ImmutablePureComponent {
                 <PollButtonContainer />
                 <SpoilerButtonContainer />
                 <EmojiPickerDropdown onPickEmoji={this.handleEmojiPick} />
+                <ScheduleButton />
                 <CharacterCounter max={maxChars} text={this.getFulltextForCharacterCounting()} />
               </div>
 
@@ -340,11 +342,12 @@ class ComposeForm extends ImmutablePureComponent {
                   {intl.formatMessage(
                     this.props.isEditing ?
                       messages.saveChanges :
-                      (this.props.isInReply ? messages.reply : messages.publish)
+                      (this.props.scheduledAt ? messages.schedule : (this.props.isInReply ? messages.reply : messages.publish))
                   )}
                 </Button>
               </div>
             </div>
+            <ScheduleSummary />
           </div>
         </div>
       </form>
