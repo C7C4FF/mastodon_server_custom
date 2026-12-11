@@ -795,6 +795,7 @@
   "hints.profiles.see_more_follows": "{domain}에서 더 많은 팔로우 보기",
   "hints.profiles.see_more_posts": "{domain}에서 더 많은 게시물 보기",
   "home.column_settings.show_quotes": "인용 보기",
+  "home.column_settings.expand_long_posts": "긴 글 항상 펼치기 (모든 타임라인)",
   "home.column_settings.show_reblogs": "부스트 표시",
   "home.column_settings.show_replies": "답글 표시",
   "home.hide_announcements": "공지사항 숨기기",

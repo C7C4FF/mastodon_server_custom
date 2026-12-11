@@ -13,6 +13,7 @@ const initialState = ImmutableMap({
   saved: true,
 
   skinTone: 1,
+  expandLongPosts: false,
 
   trends: ImmutableMap({
     show: true,

@@ -71,9 +71,10 @@ class TranslateButton extends PureComponent {
 
 const mapStateToProps = state => ({
   languages: state.server.translationLanguages.item,
+  expandLongPosts: state.settings.get('expandLongPosts', false),
 });
 
-class StatusContent extends PureComponent {
+export class StatusContent extends PureComponent {
   state = { expanded: false };
 
   static propTypes = {
@@ -83,6 +84,7 @@ class StatusContent extends PureComponent {
     onTranslate: PropTypes.func,
     onClick: PropTypes.func,
     collapsible: PropTypes.bool,
+    expandLongPosts: PropTypes.bool,
     onCollapsedToggle: PropTypes.func,
     languages: ImmutablePropTypes.map,
     intl: PropTypes.object,
@@ -100,7 +102,7 @@ class StatusContent extends PureComponent {
     }
 
     const { status, onCollapsedToggle } = this.props;
-    if (status.get('collapsed', null) === null && onCollapsedToggle) {
+    if (!this.props.expandLongPosts && status.get('collapsed', null) === null && onCollapsedToggle) {
       const { collapsible, onClick } = this.props;
       const text = node.querySelector(':scope > .status__content__text');
 
@@ -223,7 +225,7 @@ class StatusContent extends PureComponent {
   render () {
     const { status, intl, statusContent } = this.props;
 
-    const renderReadMore = this.props.onClick && this.props.onCollapsedToggle && status.get('collapsed');
+    const renderReadMore = !this.props.expandLongPosts && this.props.onClick && this.props.onCollapsedToggle && status.get('collapsed');
     const contentLocale = intl.locale.replace(/[_-].*/, '');
     const targetLanguages = this.props.languages?.[status.get('language') || 'und'];
     const renderTranslate = this.props.onTranslate && this.props.identity.signedIn && ['public', 'unlisted'].includes(status.get('visibility')) && status.get('search_index').trim().length > 0 && targetLanguages?.includes(contentLocale);
@@ -241,7 +243,7 @@ class StatusContent extends PureComponent {
       </button>
     );
 
-    const showLessButton = this.state.expanded && (
+    const showLessButton = !this.props.expandLongPosts && this.state.expanded && (
       <button type='button' className='status__content__read-more-button' aria-expanded='true' onClick={this.handleShowLess}>
         <FormattedMessage id='block_modal.show_less' defaultMessage='Show less' /><Icon id='angle-up' icon={KeyboardArrowUpIcon} />
       </button>

@@ -13,12 +13,20 @@ import { changeSetting } from '../../../actions/settings';
 import SettingToggle from '../../notifications/components/setting_toggle';
 
 export const ColumnSettings: React.FC = () => {
-  const settings = useAppSelector((state) => state.settings.get('home'));
+  const allSettings = useAppSelector((state) => state.settings);
+  const settings = allSettings.get('home');
 
   const dispatch = useAppDispatch();
   const onChange = useCallback(
     (key: string[], checked: boolean) => {
       dispatch(changeSetting(['home', ...key], checked));
+    },
+    [dispatch],
+  );
+
+  const onGlobalChange = useCallback(
+    (key: string[], checked: boolean) => {
+      dispatch(changeSetting(key, checked));
     },
     [dispatch],
   );
@@ -62,6 +70,18 @@ export const ColumnSettings: React.FC = () => {
               <FormattedMessage
                 id='home.column_settings.show_replies'
                 defaultMessage='Show replies'
+              />
+            }
+          />
+          <SettingToggle
+            prefix='home_timeline'
+            settings={allSettings}
+            settingPath={['expandLongPosts']}
+            onChange={onGlobalChange}
+            label={
+              <FormattedMessage
+                id='home.column_settings.expand_long_posts'
+                defaultMessage='Always expand long posts (all timelines)'
               />
             }
           />
