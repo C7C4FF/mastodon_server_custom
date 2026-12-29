@@ -76,6 +76,7 @@ export const DirectReplyComposer = ({ status, recipientAccounts, onSend }) => {
   const dispatch = useDispatch();
   const { accountId } = useIdentity();
   const fileInputRef = useRef(null);
+  const textareaRef = useRef(null);
   const [text, setText] = useState('');
   const [media, setMedia] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -167,6 +168,7 @@ export const DirectReplyComposer = ({ status, recipientAccounts, onSend }) => {
     const body = mentionPrefix ? `${mentionPrefix} ${trimmed}` : trimmed;
 
     setIsSubmitting(true);
+    textareaRef.current?.focus({ preventScroll: true });
 
     api().post('/api/v1/statuses', {
       status: body,
@@ -195,6 +197,10 @@ export const DirectReplyComposer = ({ status, recipientAccounts, onSend }) => {
   }, []);
 
   const handleKeyDown = useCallback(e => {
+    if (e.nativeEvent.isComposing || e.keyCode === 229) {
+      return;
+    }
+
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSubmit();
@@ -237,6 +243,7 @@ export const DirectReplyComposer = ({ status, recipientAccounts, onSend }) => {
         )}
 
         <textarea
+          ref={textareaRef}
           className='direct-reply-composer__textarea'
           value={text}
           onChange={handleChange}

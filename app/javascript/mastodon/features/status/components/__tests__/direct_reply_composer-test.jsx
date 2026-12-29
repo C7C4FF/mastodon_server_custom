@@ -210,4 +210,45 @@ describe('<DirectReplyComposer />', () => {
     });
     expect(onSend).toHaveBeenCalledWith(response);
   });
+
+  it('returns focus to the message field when sending with the button', async () => {
+    post.mockResolvedValueOnce({ data: { id: 'reply-1' } });
+
+    render(
+      <IntlProvider locale='en'>
+        <DirectReplyComposer recipientAccounts={[]} />
+      </IntlProvider>,
+    );
+
+    const textarea = screen.getByRole('textbox');
+    fireEvent.change(textarea, { target: { value: 'Hello' } });
+    const button = screen.getByRole('button', { name: 'Send' });
+    button.focus();
+    fireEvent.click(button);
+
+    expect(document.activeElement).toBe(textarea);
+    await waitFor(() => expect(textarea.value).toBe(''));
+    expect(document.activeElement).toBe(textarea);
+  });
+
+  it('waits for Korean composition to finish before sending with Enter', async () => {
+    post.mockResolvedValueOnce({ data: { id: 'reply-1' } });
+
+    render(
+      <IntlProvider locale='en'>
+        <DirectReplyComposer recipientAccounts={[]} />
+      </IntlProvider>,
+    );
+
+    const textarea = screen.getByRole('textbox');
+    fireEvent.change(textarea, { target: { value: '안녕하세요' } });
+    fireEvent.keyDown(textarea, { key: 'Enter', isComposing: true });
+    fireEvent.keyDown(textarea, { key: 'Enter', keyCode: 229 });
+    fireEvent.keyDown(textarea, { key: 'Enter', shiftKey: true });
+    expect(post).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(textarea, { key: 'Enter' });
+    await waitFor(() => expect(textarea.value).toBe(''));
+    expect(post).toHaveBeenCalledOnce();
+  });
 });

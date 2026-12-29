@@ -159,7 +159,7 @@ const titleFromStatus = (intl, status) => {
   return text ? `${user}: "${truncate(text, 30)}"` : intl.formatMessage(messages.statusTitleWithAttachments, { user, attachmentCount });
 };
 
-class Status extends ImmutablePureComponent {
+export class Status extends ImmutablePureComponent {
   static propTypes = {
     identity: identityContextPropShape,
     params: PropTypes.object.isRequired,
@@ -642,7 +642,7 @@ class Status extends ImmutablePureComponent {
     const { isLoading, status, ancestorsIds, descendantsIds, directMessageIds, directMessageDates, directParticipants, refresh, intl, domain, multiColumn, pictureInPicture } = this.props;
     const { fullscreen } = this.state;
 
-    if (isLoading) {
+    if (isLoading && !status) {
       return (
         <Column>
           <LoadingIndicator />
