@@ -57,6 +57,7 @@ class Form::AdminSettings
     branding_profile_field_card_opacity
     branding_color_base
     branding_color_base_hover
+    branding_color_mention
     branding_color_base_soft
     branding_color_text_primary
     branding_color_text_secondary
@@ -68,6 +69,7 @@ class Form::AdminSettings
     branding_color_profile_field_card_background
     branding_color_base_light
     branding_color_base_hover_light
+    branding_color_mention_light
     branding_color_base_soft_light
     branding_color_text_primary_light
     branding_color_text_secondary_light

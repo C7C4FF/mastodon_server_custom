@@ -3,6 +3,12 @@
 @use 'bluebirdlike-ui/layout-multiple-columns';
 @use 'bluebirdlike-ui/custom-navigation';
 
+:is(.layout-single-column, .layout-multiple-columns)
+  :is(.status__content, .reply-indicator__content)
+  a.mention:not(.hashtag) {
+  color: var(--color-mention);
+}
+
 .conversation__content__names--custom {
   color: var(--color-text-primary);
   font-size: 16px;

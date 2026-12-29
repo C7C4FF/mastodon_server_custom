@@ -15,7 +15,11 @@ module CustomBrandingTheme
     },
     branding_color_base_hover: {
       default: '#2da44e',
-      css_vars: %w(--color-bg-brand-base-hover --color-accent --color-brand-mastodon-links --color-link --color-hashtag --color-mention --color-text-status-links),
+      css_vars: %w(--color-bg-brand-base-hover --color-accent --color-brand-mastodon-links --color-link --color-hashtag --color-text-status-links),
+    },
+    branding_color_mention: {
+      default: '#2da44e',
+      css_vars: %w(--color-mention),
     },
     branding_color_base_soft: {
       default: '#dff7e7',
@@ -71,6 +75,7 @@ module CustomBrandingTheme
   DEFAULTS = COLOR_SETTINGS.transform_values { |config| config[:default] }.merge(
     branding_color_base_light: '#1f883d',
     branding_color_base_hover_light: '#2da44e',
+    branding_color_mention_light: '#2da44e',
     branding_color_base_soft_light: '#eaf8ef',
     branding_color_text_primary_light: '#1f1b23',
     branding_color_text_secondary_light: '#5f576d',
@@ -176,7 +181,11 @@ module CustomBrandingTheme
         },
         branding_color_base_hover: {
           label: '보조 강조 색상',
-          hint: '마우스를 올렸을 때, 링크, 해시태그, 멘션 등 보조 강조 계열에 적용됩니다.',
+          hint: '마우스를 올렸을 때, 링크, 해시태그 등 보조 강조 계열에 적용됩니다.',
+        },
+        branding_color_mention: {
+          label: '멘션 계정 태그 색상',
+          hint: '글 본문의 @계정 멘션에만 적용됩니다. DM 대화방에서는 DM 글자 색 설정을 따릅니다.',
         },
         branding_color_base_soft: {
           label: '부드러운 강조 색상',
